@@ -1,0 +1,12 @@
+# Step 2 of the bootstrap: after the first apply, rename this file to
+# backend.tf, fill in the bucket from the state_bucket output, then run:
+#   terraform init -migrate-state
+terraform {
+  backend "s3" {
+    bucket       = "tfstate-<ACCOUNT_ID>-eu-west-2"
+    key          = "bootstrap/terraform.tfstate"
+    region       = "eu-west-2"
+    encrypt      = true
+    use_lockfile = true # S3-native locking, no DynamoDB table needed
+  }
+}

@@ -1,0 +1,41 @@
+# Week 1 "done when" test: GitHub Actions reaches AWS with no stored keys.
+name: check-oidc
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["bootstrap/**"]
+
+permissions:
+  id-token: write # lets the job request a GitHub OIDC token
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bootstrap
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to AWS with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-west-2
+
+      - name: Who am I?
+        run: aws sts get-caller-identity
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - run: terraform fmt -check
+      - run: terraform init -input=false
+      - run: terraform validate
+      - name: Plan
+        run: terraform plan -input=false -lock=false
+        env:
+          TF_VAR_owner: ${{ vars.OWNER }}
+          TF_VAR_github_owner: ${{ github.repository_owner }}
+          TF_VAR_budget_email: ${{ vars.BUDGET_EMAIL }}

@@ -1,0 +1,13 @@
+account_emails = {
+  security = "you+security@gmail.com"
+  shared   = "you+shared@gmail.com"
+  dev      = "you+dev@gmail.com"
+  prod     = "you+prod@gmail.com"
+}
+
+sso_user = {
+  user_name   = "bernard"
+  given_name  = "Bernard"
+  family_name = "Boateng"
+  email       = "you@gmail.com"
+}
