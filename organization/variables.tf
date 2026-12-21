@@ -8,6 +8,7 @@ variable "account_emails" {
   type = object({
     security = string
     shared   = string
+    network  = string
     dev      = string
     prod     = string
   })

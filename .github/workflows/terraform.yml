@@ -4,10 +4,10 @@ name: terraform
 
 on:
   pull_request:
-    paths: ["organization/**", "security/**", "workloads/**", "modules/**", "policies/**"]
+    paths: ["organization/**", "security/**", "workloads/**", "network/**", "compliance/**", "modules/**", "policies/**"]
   push:
     branches: [main]
-    paths: ["organization/**", "security/**", "workloads/**", "modules/**", "policies/**"]
+    paths: ["organization/**", "security/**", "workloads/**", "network/**", "compliance/**", "modules/**", "policies/**"]
 
 permissions:
   id-token: write
@@ -22,6 +22,9 @@ env:
   AWS_REGION: eu-west-2
   TF_VAR_state_bucket: ${{ vars.STATE_BUCKET }}
   TF_VAR_github_owner: ${{ github.repository_owner }}
+  # network stack: a JSON map such as {"link-shortener-dev":"tgw-attach-..."}, and your internal domain
+  TF_VAR_spoke_attachments: ${{ vars.SPOKE_ATTACHMENTS || '{}' }}
+  TF_VAR_domain: ${{ vars.INTERNAL_DOMAIN || 'internal.devops.lab' }}
 
 jobs:
   plan:
@@ -30,7 +33,7 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        stack: [organization, security, workloads]
+        stack: [organization, security, workloads, network, compliance]
     defaults:
       run:
         working-directory: ${{ matrix.stack }}
@@ -65,7 +68,7 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        stack: [organization, security, workloads]
+        stack: [organization, security, workloads, network, compliance]
     defaults:
       run:
         working-directory: ${{ matrix.stack }}

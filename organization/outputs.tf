@@ -10,3 +10,8 @@ output "organization_id" {
 output "management_account_id" {
   value = aws_organizations_organization.this.master_account_id
 }
+
+output "root_id" {
+  description = "The organisation root, used to deploy StackSets to every account."
+  value       = aws_organizations_organization.this.roots[0].id
+}

@@ -95,3 +95,54 @@ aws sts get-caller-identity --profile dev-admin
 ```
 
 Then delete the Week 1 IAM user's access key and use SSO profiles from now on.
+
+## Week 9: central networking
+
+Done when: the dev app reaches the internet through the central egress VPC, and a flow log shows it.
+
+The `network/` stack creates, in a new **network** account:
+
+| Piece | What it does |
+| --- | --- |
+| Transit Gateway (shared to the organisation with RAM) | The hub every VPC attaches to |
+| Two route tables | `spokes` (dev, prod: route to egress only) and `egress` (learns spoke routes), so spokes can't reach each other |
+| Egress VPC with NAT | The one way out to the internet for every account |
+| Private hosted zone | Shared internal DNS |
+| Flow logs bucket in the security account | Every VPC's flow logs in one place |
+
+Steps:
+1. Add the `network` email to `ORGANIZATION_TFVARS` and merge: the organization stack creates the account.
+2. The `network` stack applies next. Note the `transit_gateway_id` output.
+3. In `link-shortener`, set `transit_gateway_id` in `infra/envs/dev/dev.tfvars` and apply. The VPC attaches, its own NAT gateway goes away, and it routes `0.0.0.0/0` to the Transit Gateway.
+4. Put the new attachment ID into the `SPOKE_ATTACHMENTS` repository variable as JSON (`{"link-shortener-dev":"tgw-attach-..."}`) and re-run the workflow, so the hub associates it.
+5. Test: `curl -s ifconfig.me` from the app (ECS Exec) shows the egress NAT's IP. Find the flow in the flow logs bucket with Athena.
+6. Optional: AWS Network Firewall in the egress VPC. Around $290 a month per endpoint: build, test, destroy the same day.
+
+Shared DNS for a spoke VPC in another account: authorise it here
+(`aws route53 create-vpc-association-authorization`), then associate it from the spoke's account
+(`aws route53 associate-vpc-with-hosted-zone`).
+
+## Week 10: compliance, and Control Tower compared
+
+Done when: Security Hub shows a score for every account, and you can explain how this landing zone
+maps to Cyber Essentials and how it compares with Control Tower.
+
+Before the first apply (once, from the management account):
+```bash
+aws cloudformation activate-organizations-access
+```
+
+The `compliance/` stack:
+
+| File | Does |
+| --- | --- |
+| `config.tf` | Config recorder in every account (StackSet for members), one delivery bucket and an organisation aggregator in the security account |
+| `security-hub.tf` | Security Hub run from the security account, auto-enabled for every account, CIS and AWS best practice standards |
+| `baseline.tf` | EBS encryption by default, S3 public access block and a password policy in every account |
+
+Then:
+1. Open Security Hub in the security account, fix the top failed controls, and record your score in `docs/compliance.md`.
+2. Try Control Tower in a **separate** test organisation (a new account with a new email), then fill in `docs/control-tower-comparison.md` and close that account.
+
+Cost: Config and Security Hub bill per recorded item and per check. For a lab this is a few
+pounds a month; set the budget alert from week 1 and check Cost Explorer after the first week.

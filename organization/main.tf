@@ -4,7 +4,12 @@ resource "aws_organizations_organization" "this" {
   aws_service_access_principals = [
     "account.amazonaws.com",
     "cloudtrail.amazonaws.com",
+    "config.amazonaws.com",
+    "config-multiaccountsetup.amazonaws.com",
     "guardduty.amazonaws.com",
+    "member.org.stacksets.cloudformation.amazonaws.com",
+    "ram.amazonaws.com",
+    "securityhub.amazonaws.com",
     "sso.amazonaws.com",
   ]
 

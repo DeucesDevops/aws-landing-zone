@@ -1,0 +1,6 @@
+domain = "internal.example.com"
+
+# After a spoke VPC attaches, add its attachment ID and apply again:
+# spoke_attachments = {
+#   link-shortener-dev = "tgw-attach-0123456789abcdef0"
+# }
