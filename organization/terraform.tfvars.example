@@ -1,6 +1,7 @@
 account_emails = {
   security = "you+security@gmail.com"
   shared   = "you+shared@gmail.com"
+  network  = "you+network@gmail.com"
   dev      = "you+dev@gmail.com"
   prod     = "you+prod@gmail.com"
 }

@@ -17,6 +17,7 @@ locals {
   assignments = {
     "admins-Admin-security"  = { group = "platform-admins", set = "Admin", account = "security" }
     "admins-Admin-shared"    = { group = "platform-admins", set = "Admin", account = "shared" }
+    "admins-Admin-network"   = { group = "platform-admins", set = "Admin", account = "network" }
     "admins-Admin-dev"       = { group = "platform-admins", set = "Admin", account = "dev" }
     "admins-Admin-prod"      = { group = "platform-admins", set = "Admin", account = "prod" }
     "devs-Developer-dev"     = { group = "developers", set = "Developer", account = "dev" }
